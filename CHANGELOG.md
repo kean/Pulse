@@ -1,5 +1,9 @@
 # Pulse 5.x
 
+## Pulse 5.2.4 (WIP)
+
+- Fix `NetworkLogger.Configuration.sensitiveHeaders` matching header names case-sensitively, which left headers like `Authorization` unredacted when configured in lowercase by @ffittschen in https://github.com/kean/Pulse/pull/379
+
 ## Pulse 5.2.3
 
 *Jun 10, 2026*
