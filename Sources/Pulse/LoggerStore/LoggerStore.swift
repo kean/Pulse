@@ -1241,7 +1241,7 @@ extension LoggerStore {
 
 extension LoggerStore {
     private func deleteEntities(for fetchRequest: NSFetchRequest<NSFetchRequestResult>) throws {
-        if options.contains(.inMemory) {
+        if container.persistentStoreCoordinator.persistentStores.first?.type == NSInMemoryStoreType {
             try deleteEntitiesInMemory(for: fetchRequest)
         } else {
             try deleteEntitiesUsingBatchRequest(for: fetchRequest)
