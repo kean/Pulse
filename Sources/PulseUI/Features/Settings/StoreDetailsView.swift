@@ -115,7 +115,7 @@ enum StoreDetailsViewSource {
     private func loadInfo(for store: LoggerStoreProtocol) async {
         do {
             let info = try await store.info()
-            if let store = store as? LoggerStore, store === LoggerStore.shared {
+            if let store = store as? LoggerStore, store.isShared {
                 self.storeSizeLimit = store.configuration.sizeLimit
             }
             self.display(info)
