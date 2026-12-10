@@ -75,7 +75,15 @@ public final class LoggerStore: @unchecked Sendable, Identifiable {
         }
     }
 
+    /// Returns `true` if this is the ``shared`` store. Unlike a comparison
+    /// with ``shared``, it doesn't create the default store if the shared
+    /// store hasn't been accessed yet.
+    package var isShared: Bool {
+        LoggerStore.isSharedInitialized.value && self === LoggerStore.shared
+    }
+
     private static let _shared = Mutex(LoggerStore.makeDefault())
+    private static let isSharedInitialized = Mutex(false)
 
     private static func register(store: LoggerStore) {
         guard Thread.isMainThread else {
@@ -94,6 +102,7 @@ public final class LoggerStore: @unchecked Sendable, Identifiable {
     }
 
     private static func makeDefault() -> LoggerStore {
+        isSharedInitialized.value = true
         let storeURL = URL.logs.appending(directory: "current.pulse")
         guard let store = try? LoggerStore(storeURL: storeURL, options: [.create, .sweep]) else {
             return LoggerStore(inMemoryStore: storeURL) // Should never happen

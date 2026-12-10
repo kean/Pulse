@@ -228,7 +228,7 @@ public enum ConsoleMode: String, Sendable {
 // MARK: Environment
 
 private struct LoggerStoreKey: EnvironmentKey {
-    static let defaultValue: LoggerStoreProtocol = LoggerStore.shared
+    static let defaultValue: LoggerStoreProtocol? = nil
 }
 
 private struct ConsoleRouterKey: EnvironmentKey {
@@ -237,6 +237,16 @@ private struct ConsoleRouterKey: EnvironmentKey {
 
 extension EnvironmentValues {
     package var store: LoggerStoreProtocol {
+        get { injectedStore ?? LoggerStore.shared }
+        set { injectedStore = newValue }
+    }
+
+    /// The store set by `injecting(_:)`, if any.
+    ///
+    /// - important: `environment(_:_:)` calls the getter before the setter,
+    /// and the ``store`` getter creates `LoggerStore.shared` when no store is
+    /// set. Set the store using this property to avoid that.
+    fileprivate var injectedStore: LoggerStoreProtocol? {
         get { self[LoggerStoreKey.self] }
         set { self[LoggerStoreKey.self] = newValue }
     }
@@ -257,7 +267,7 @@ extension View {
         .environmentObject(environment.filters)
         .environmentObject(UserSettings.shared)
         .environment(\.router, environment.router)
-        .environment(\.store, environment.store)
+        .environment(\.injectedStore, environment.store)
         .environment(\.managedObjectContext, environment.store.viewContext)
     }
 }
