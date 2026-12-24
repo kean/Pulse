@@ -525,6 +525,7 @@ extension NetworkLogger {
         public var isPDF: Bool { type.contains("pdf") }
         public var isImage: Bool { type.hasPrefix("image/") }
         public var isHTML: Bool { type.contains("html") }
+        public var isXML: Bool { type.contains("xml") }
         public var isEncodedForm: Bool { type == "application/x-www-form-urlencoded" }
         public var isProtobuf: Bool { type.contains("protobuf") || type.contains("grpc") }
 

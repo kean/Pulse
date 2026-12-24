@@ -137,6 +137,7 @@ private func makeStandalonePredicates(for criteria: ConsoleFilters.Network) -> [
         }
         switch criteria.response.contentType.contentType {
         case .any: break
+        case .xml: predicates.append(NSPredicate(format: "responseContentType CONTAINS[c] %@", "xml"))
         default: predicates.append(NSPredicate(format: "responseContentType CONTAINS %@", criteria.response.contentType.contentType.rawValue))
         }
     }

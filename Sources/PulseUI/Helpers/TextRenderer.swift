@@ -286,8 +286,14 @@ package final class TextRenderer {
                 return render(section, style: .monospaced)
             } else if contentType?.isHTML ?? false {
                 return TextRendererHTML(html: string, options: options).render()
+            } else if ((contentType?.isXML ?? false) || string.drop(while: \.isWhitespace).first == "<"),
+                      let rendered = TextRendererXML(data: data, options: options).render() {
+                return rendered
             }
             return preformatted(string)
+        } else if contentType?.isXML ?? false,
+                  let rendered = TextRendererXML(data: data, options: options).render() {
+            return rendered
         } else {
             return _render(dataSize: Int64(data.count), contentType: contentType)
         }
