@@ -929,6 +929,14 @@ extension LoggerStore {
         try await _exportAsArchive(to: targetURL, options: options)
     }
 
+    private func copyDatabase(to url: URL) async throws {
+        // Migration reads the store through a separate coordinator. Serialize it with
+        // the store's writes so a save can't add objects while they're being copied.
+        try await backgroundContext.perform {
+            try self.container.persistentStoreCoordinator.createCopyOfStore(at: url)
+        }
+    }
+
     // MARK: Export as Package
 
     private func _exportAsPackage(to targetURL: URL, options: ExportOptions) async throws {
@@ -941,7 +949,7 @@ extension LoggerStore {
 
         // Copy the database
         let databaseURL = temporary.url.appending(filename: databaseFilename)
-        try container.persistentStoreCoordinator.createCopyOfStore(at: databaseURL)
+        try await copyDatabase(to: databaseURL)
 
         // Temporary open the target store (order is important)
         let target = try LoggerStore(storeURL: temporary.url, options: .readonly)
@@ -1017,7 +1025,7 @@ extension LoggerStore {
 
         // Create copy of the store
         let databaseURL = temporary.url.appending(filename: databaseFilename)
-        try container.persistentStoreCoordinator.createCopyOfStore(at: databaseURL)
+        try await copyDatabase(to: databaseURL)
 
         var info = try await self.info()
 
